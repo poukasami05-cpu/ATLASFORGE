@@ -47,11 +47,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const totalUnits = items.reduce((acc, item) => acc + item.quantity, 0);
   const subtotalMAD = items.reduce((acc, item) => acc + item.priceMAD * item.quantity, 0);
-  // Livraison GRATUITE pour toutes les commandes (remettre 500 pour réactiver le seuil)
-  const freeShippingThresholdMAD = 0;
-  const missingForFreeShipping = Math.max(0, freeShippingThresholdMAD - subtotalMAD);
-  const freeShippingProgress = freeShippingThresholdMAD > 0 ? Math.min(100, Math.round((subtotalMAD / freeShippingThresholdMAD) * 100)) : 100;
-  const shippingFeeMAD = subtotalMAD >= freeShippingThresholdMAD || items.length === 0 ? 0 : 35;
+  const shippingFeeMAD = 0; // Livraison gratuite partout au Maroc
   const totalMAD = subtotalMAD + shippingFeeMAD;
 
   return (
@@ -100,28 +96,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </button>
               </div>
 
-              {/* Free Shipping Progress Bar */}
-              <div className="px-4 py-3 sm:p-4 bg-[#F4F7F4] border-b border-slate-200 shrink-0">
-                <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs mb-1.5 font-sans-body">
-                  <span className="text-slate-700 font-medium leading-snug">
-                    {missingForFreeShipping === 0 ? (
-                      <span className="text-[#1E4D2B] font-bold">✓ Livraison GRATUITE partout au Maroc</span>
-                    ) : (
-                      <>
-                        Plus que <strong className="text-slate-900 font-bold">{missingForFreeShipping} MAD</strong> pour la livraison gratuite
-                      </>
-                    )}
-                  </span>
-                  <span className="text-[11px] font-mono font-bold text-[#1E4D2B] shrink-0 tabular-nums">
-                    {freeShippingProgress}%
-                  </span>
-                </div>
-                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#1E4D2B] rounded-full transition-all duration-300"
-                    style={{ width: `${freeShippingProgress}%` }}
-                  />
-                </div>
+              {/* Livraison gratuite */}
+              <div className="px-4 py-3 sm:p-4 bg-[#F4F7F4] border-b border-slate-200 shrink-0 text-[11px] sm:text-xs font-sans-body">
+                <span className="text-[#1E4D2B] font-bold">✓ Livraison gratuite partout au Maroc · Paiement à la livraison</span>
               </div>
 
               {/* Items List */}

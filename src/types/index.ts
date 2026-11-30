@@ -50,6 +50,8 @@ export interface CartItem {
   quantity: number;
   purchaseType: 'one-time' | 'subscription';
   imageFallback?: string;
+  /** Offre « 2 pots » : nombre de pots par article (1 par défaut) */
+  packSize?: number;
 }
 
 export interface CustomerDetails {

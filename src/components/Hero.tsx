@@ -47,13 +47,17 @@ const picStyle = (pic: Pic, base: number): React.CSSProperties => {
 };
 
 const ACCENT = '#B9F26B';
+/** Offre « 2 pots » pour les produits simples (Protéine, Collagen, Mega Mass) */
+const TWO_POTS_PRICE = 399;
+const SINGLE_IDS = ['atlas-protein-250', 'atlas-collagen-250', 'atlas-mega-mass-125'];
+const hasTwoPots = (p: Product) => SINGLE_IDS.includes(p.id);
 
 const CITIES = ['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Meknès', 'Agadir', 'Kénitra', 'Oujda', 'Mohammedia'];
 
 const pct = (p: Product) => Math.round((1 - p.priceMAD / p.compareAtPriceMAD) * 100);
 const saving = (p: Product) => p.compareAtPriceMAD - p.priceMAD;
 
-const makeItem = (p: Product, flavorIndex = 0, imageFallback?: string): CartItem => ({
+const makeItem = (p: Product, flavorIndex = 0, imageFallback?: string, twoPots = false): CartItem => ({
   productId: p.id,
   flavorId: p.flavors[flavorIndex].id,
   flavorName: p.flavors[flavorIndex].name,
@@ -62,6 +66,7 @@ const makeItem = (p: Product, flavorIndex = 0, imageFallback?: string): CartItem
   quantity: 1,
   purchaseType: 'one-time',
   imageFallback,
+  ...(twoPots ? { packSize: 2, priceMAD: TWO_POTS_PRICE, weightLabel: `Offre 2 pots · 2 × ${p.weightLabel}` } : {}),
 });
 
 // ---------------------------------------------------------------------------
@@ -160,21 +165,15 @@ const AR_INFO: Record<string, ArabicInfo> = {
   },
   [PACK_DUO_PRODUCT.id]: {
     nameAr: 'باك ديو',
-    subtitle: 'بروتين + كولاجين · 2 × 250 غ',
+    subtitle: 'Vital Boost Protein + Collagen Marine · 2 × 250 غ',
     description:
-      'باك كيجمع Vital Boost Protein (250 غ) للطاقة والعضلات والاستشفاء، مع Collagen Marine (250 غ) لصحة البشرة والشعر والأظافر والمفاصل. جوج منتوجات في طلبية وحدة، وكتوفر 179 درهم.',
-    forWho: 'للي بغا العضلات والمفاصل في نفس الوقت، بثمن أرخص من شراء كل منتوج بوحدو.',
+      'باك كيجمع جوج منتوجات: Vital Boost Protein (250 غ)، مكمل بروتيني فيه الواي بروتين مع الماكا والجينسنغ للطاقة والحيوية، و Collagen Marine (250 غ) لصحة البشرة والشعر والأظافر والمفاصل. جوج علب بـ 399 درهم بلاصة 498.',
+    forWho: 'للي بغا الطاقة والمفاصل في نفس الوقت، بثمن أرخص من شراء كل منتوج بوحدو.',
     benefits: [
-      { title: 'عضلات وطاقة', text: 'Vital Boost Protein كيدعم نمو العضلات والأداء البدني.' },
-      { title: 'بشرة، شعر وأظافر', text: 'Collagen Marine كيغذي البشرة وكيقوي الأظافر والشعر.' },
-      { title: 'مفاصل قوية', text: 'كيحمي المفاصل وكيسرّع الاستشفاء من بعد التمرين.' },
-    ],
-    tableTitle: 'في كل جرعة',
-    table: [
-      { label: 'بروتين (Vital Boost)', value: '24.2 غ' },
-      { label: 'كولاجين بحري', value: '9.8 غ' },
-      { label: 'BCAA (4:1:1)', value: '5.6 غ' },
-      { label: 'سكر مضاف', value: '0 غ' },
+      { title: 'طاقة وحيوية', text: 'Vital Boost Protein: واي بروتين مع الماكا والجينسنغ.' },
+      { title: 'بشرة، شعر وأظافر', text: 'Collagen Marine: كولاجين بحري مع الزنك وفيتامين C.' },
+      { title: 'مفاصل', text: 'الكولاجين كيدعم صحة المفاصل والأوتار.' },
+      { title: 'كتوفر 99 درهم', text: 'جوج علب بـ 399 درهم، والتوصيل مجاني.' },
     ],
     contents: ['Vital Boost Protein · 250 غ', 'Collagen Marine · 250 غ'],
     flavorsAr: { 'pack-choco-natural': 'شوكولاتة + بلا نكهة', 'pack-vanilla-lemon': 'فانيلا + ليمون', 'pack-caramel-vanilla': 'كراميل + فانيلا' },
@@ -212,6 +211,8 @@ const ProductDetail: React.FC<{
   const { product: p, img, dark } = entry;
   const info = AR_INFO[p.id];
   const [qty, setQty] = useState(1);
+  const twoPotsOffer = hasTwoPots(p);
+  const [twoPots, setTwoPots] = useState(false);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -226,10 +227,12 @@ const ProductDetail: React.FC<{
 
   if (!info) return null;
   const hasDiscount = p.compareAtPriceMAD > p.priceMAD;
-  const total = p.priceMAD * qty;
+  const unitPrice = twoPots ? TWO_POTS_PRICE : p.priceMAD;
+  const compareShown = twoPots ? p.priceMAD * 2 : p.compareAtPriceMAD;
+  const total = unitPrice * qty;
 
   const add = () => {
-    const item = makeItem(p, flavorIndex, img.src);
+    const item = makeItem(p, flavorIndex, img.src, twoPots);
     onAdd({ ...item, quantity: qty });
     onClose();
   };
@@ -275,7 +278,7 @@ const ProductDetail: React.FC<{
                     dark
                       ? undefined
                       : {
-                          ...picStyle(img, 90),
+                          ...picStyle(img, 78),
                           filter: `${img.filter === 'none' ? '' : img.filter} contrast(1.04) saturate(1.05)`.trim(),
                         }
                   }
@@ -305,16 +308,74 @@ const ProductDetail: React.FC<{
               </div>
 
               <div className="flex flex-wrap items-baseline gap-3">
-                <span className="af-display font-black text-[40px] tracking-[-0.03em]" dir="ltr">{p.priceMAD} DH</span>
-                {hasDiscount && (
+                <span className="af-display font-black text-[40px] tracking-[-0.03em]" dir="ltr">{unitPrice} DH</span>
+                {compareShown > unitPrice && (
                   <>
-                    <span className="text-lg text-[#6B776F] line-through" dir="ltr">{p.compareAtPriceMAD} DH</span>
+                    <span className="text-lg text-[#6B776F] line-through" dir="ltr">{compareShown} DH</span>
                     <span className="text-[13px] font-extrabold px-3 py-1.5 rounded-full bg-[#E3F1DF] text-[#1E4D2B]">
-                      كتوفر {saving(p)} درهم
+                      كتوفر {compareShown - unitPrice} درهم
                     </span>
                   </>
                 )}
               </div>
+
+              {twoPotsOffer && (
+                <div className="flex flex-col gap-2.5">
+                  <h3 className="m-0 font-sans font-extrabold text-lg">اختار العرض</h3>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {[
+                      { two: false, title: 'علبة وحدة', price: p.priceMAD, note: 'التوصيل مجاني' },
+                      { two: true, title: 'جوج علب', price: TWO_POTS_PRICE, note: `كتوفر ${p.priceMAD * 2 - TWO_POTS_PRICE} درهم` },
+                    ].map((o) => {
+                      const on = twoPots === o.two;
+                      return (
+                        <button
+                          key={o.title}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setTwoPots(o.two)}
+                          className={`relative rounded-2xl border-2 p-3.5 text-right cursor-pointer transition-colors flex flex-col gap-1 ${
+                            on ? 'border-[#1E4D2B] bg-[#F2F5F1]' : 'border-[#E1E8E0] bg-white hover:border-[#9FB5A0]'
+                          }`}
+                        >
+                          {o.two && (
+                            <span className="absolute -top-2.5 left-3 text-[11px] font-extrabold px-2 py-0.5 rounded-full text-[#0B2A1A]" style={{ background: ACCENT }}>
+                              الأكثر طلبا 🔥
+                            </span>
+                          )}
+                          <span className="font-bold text-[15px]">{o.title}</span>
+                          <span dir="ltr" className="af-display font-black text-[24px] text-right">{o.price} DH</span>
+                          <span className="text-[12px] font-bold text-[#1E4D2B]">{o.note}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {p.flavors.length > 1 && (
+                <div className="flex flex-col gap-2.5">
+                  <h3 className="m-0 font-sans font-extrabold text-lg">اختار النكهة</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {p.flavors.map((f, i) => {
+                      const on = i === flavorIndex;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => onFlavor(i)}
+                          className={`min-h-11 px-4 rounded-full border text-[14px] font-semibold cursor-pointer transition-colors ${
+                            on ? 'bg-[#0F1A14] text-white border-[#0F1A14]' : 'bg-white text-[#0F1A14] border-[#D5DDD4] hover:border-[#0F1A14]'
+                          }`}
+                        >
+                          {info.flavorsAr?.[f.id] || f.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <p className="m-0 text-[16px] leading-[1.9] text-[#26332B]">{info.description}</p>
 
@@ -376,34 +437,10 @@ const ProductDetail: React.FC<{
                 </span>
               </div>
 
-              {p.flavors.length > 1 && (
-                <div className="flex flex-col gap-2.5">
-                  <h3 className="m-0 font-sans font-extrabold text-lg">اختار النكهة</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {p.flavors.map((f, i) => {
-                      const on = i === flavorIndex;
-                      return (
-                        <button
-                          key={f.id}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => onFlavor(i)}
-                          className={`min-h-11 px-4 rounded-full border text-[14px] font-semibold cursor-pointer transition-colors ${
-                            on ? 'bg-[#0F1A14] text-white border-[#0F1A14]' : 'bg-white text-[#0F1A14] border-[#D5DDD4] hover:border-[#0F1A14]'
-                          }`}
-                        >
-                          {info.flavorsAr?.[f.id] || f.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[#4A5A4F]">
                 <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-[#1E4D2B]" /> الدفع عند الاستلام</span>
                 <span className="flex items-center gap-1.5"><Truck className="w-4 h-4 text-[#1E4D2B]" /> توصيل 24–48 ساعة لجميع المدن</span>
-                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#1E4D2B]" /> التوصيل مجاني</span>
+                <span className="flex items-center gap-1.5"><Check className="w-4 h-4 text-[#1E4D2B]" /> التوصيل مجاني لجميع المدن</span>
               </div>
             </div>
           </div>
@@ -412,7 +449,14 @@ const ProductDetail: React.FC<{
         {/* Barre d'achat */}
         <div className="border-t border-[#E1E8E0] bg-white px-5 md:px-9 py-4 flex items-center gap-3">
           <div className="flex items-center border border-[#D5DDD4] rounded-full h-14 shrink-0">
-            <button type="button" aria-label="زيد واحد" onClick={() => setQty((q) => Math.min(10, q + 1))} className="w-10 md:w-12 h-full flex items-center justify-center cursor-pointer">
+            <button type="button" aria-label="زيد واحد" onClick={() => {
+                // 1 pot → 2 pots : on applique automatiquement l'offre 2 pots (moins cher pour le client)
+                if (twoPotsOffer && !twoPots && qty === 1) {
+                  setTwoPots(true);
+                  return;
+                }
+                setQty((q) => Math.min(10, q + 1));
+              }} className="w-10 md:w-12 h-full flex items-center justify-center cursor-pointer">
               <Plus className="w-4 h-4" />
             </button>
             <span className="w-8 text-center font-bold text-lg" aria-live="polite">{qty}</span>
@@ -439,8 +483,6 @@ interface StorefrontProps {
   cartCount: number;
   onOpenCart: () => void;
   onAddToCart: (item: CartItem) => void;
-  /** Achat direct : ajoute au panier et ouvre directement la commande */
-  onBuyNow?: (item: CartItem) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -486,138 +528,13 @@ const FlavorPills: React.FC<{ product: Product; value: number; onChange: (i: num
 );
 
 // ---------------------------------------------------------------------------
-// BLACK FRIDAY · Pack Santé (en haut de la page, lien direct pour les pubs : #pack)
-// ---------------------------------------------------------------------------
-/** Fin de l'offre (heure du Maroc, GMT+1). Change la date ici pour prolonger la promo. */
-const PROMO_END = new Date('2026-11-30T23:59:59+01:00');
-
-const useCountdown = (end: Date) => {
-  const [left, setLeft] = useState(() => Math.max(0, end.getTime() - Date.now()));
-  useEffect(() => {
-    const t = window.setInterval(() => setLeft(Math.max(0, end.getTime() - Date.now())), 1000);
-    return () => window.clearInterval(t);
-  }, [end]);
-  const s = Math.floor(left / 1000);
-  return { expired: left <= 0, d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), sec: s % 60 };
-};
-
-const BlackFridayPack: React.FC<{ onBuyNow: () => void; onDetails: () => void }> = ({ onBuyNow, onDetails }) => {
-  const p = PACK_SANTE_PRODUCT;
-  const { expired, d, h, m, sec } = useCountdown(PROMO_END);
-  const hasDiscount = p.compareAtPriceMAD > p.priceMAD;
-  const pad = (n: number) => String(n).padStart(2, '0');
-
-  return (
-    <section id="pack" className="scroll-mt-24 relative overflow-hidden bg-[#050F09] text-white px-4 md:px-12 py-8 md:py-14">
-      <div aria-hidden="true" className="absolute -left-40 -top-40 w-[520px] h-[520px] rounded-full opacity-25 blur-3xl" style={{ background: ACCENT }} />
-      <div dir="rtl" lang="ar" className="relative max-w-[1180px] mx-auto grid md:grid-cols-2 gap-6 md:gap-12 items-center">
-        {/* Image */}
-        <button
-          type="button"
-          onClick={onDetails}
-          aria-label="شوف تفاصيل الباك"
-          className="relative rounded-[28px] overflow-hidden aspect-[720/415] bg-[#0B2A1A] cursor-pointer border-0 p-0 order-1"
-        >
-          <img src={PACK_SANTE_IMAGE} alt="باك الصحة: Zinc + Fer & Vitamine C + Magnésium Complex Gummies" className="w-full h-full object-cover block" />
-          <span className="absolute top-4 right-4 bg-black text-white text-sm md:text-base font-black tracking-[0.04em] px-4 py-2 rounded-full border-2" style={{ borderColor: ACCENT }} dir="ltr">
-            {expired ? 'OFFRE SPÉCIALE' : 'BLACK FRIDAY 🔥'}
-          </span>
-          {hasDiscount && (
-            <span className="absolute bottom-4 left-4 text-[#0B2A1A] font-black text-lg px-4 py-2 rounded-full" style={{ background: ACCENT }}>
-              -{pct(p)}%
-            </span>
-          )}
-        </button>
-
-        {/* Texte */}
-        <div className="flex flex-col gap-4 md:gap-5 order-2">
-          <span className="self-start text-[13px] font-extrabold px-3.5 py-1.5 rounded-full text-[#0B2A1A]" style={{ background: ACCENT }}>
-            {expired ? 'عرض خاص' : 'عرض Black Friday · محدود'}
-          </span>
-          <h2 className="m-0 font-black text-[34px] md:text-[52px] leading-[1.1]">باك الصحة المتكامل</h2>
-          <p className="m-0 text-[15px] md:text-[17px] text-[#C9D8C8]" dir="ltr" style={{ textAlign: 'right' }}>
-            Zinc + Fer &amp; Vitamine C + Magnésium Complex Gummies
-          </p>
-
-          <ul className="m-0 p-0 list-none flex flex-col gap-2 text-[15px] md:text-[16px]">
-            {['يساهم في دعم الطاقة والنشاط', 'يساهم في دعم المناعة', 'يساهم في دعم العضلات وجودة النوم'].map((t) => (
-              <li key={t} className="flex items-center gap-2.5">
-                <Check className="w-5 h-5 shrink-0" style={{ color: ACCENT }} /> {t}
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-end gap-3 flex-wrap">
-            <span className="font-black text-[52px] md:text-[64px] leading-none" dir="ltr">{p.priceMAD} DH</span>
-            {hasDiscount && (
-              <span className="flex flex-col gap-1 pb-1.5">
-                <span className="text-xl text-[#9FB5A0] line-through" dir="ltr">{p.compareAtPriceMAD} DH</span>
-                <span className="text-sm font-bold" style={{ color: ACCENT }}>وفر {saving(p)} درهم</span>
-              </span>
-            )}
-            {!hasDiscount && <span className="text-sm font-bold pb-2" style={{ color: ACCENT }}>التوصيل مجاني 🚚</span>}
-          </div>
-
-          {!expired && (
-            <div className="flex flex-col gap-2">
-              <span className="text-sm text-[#C9D8C8]">العرض كيسالي فـ:</span>
-              <div className="flex gap-2" dir="ltr" style={{ justifyContent: 'flex-end' }}>
-                {[
-                  [d, 'يوم'],
-                  [h, 'ساعة'],
-                  [m, 'دقيقة'],
-                  [sec, 'ثانية'],
-                ].map(([v, l]) => (
-                  <span key={l as string} className="w-[68px] md:w-[76px] bg-white/[0.08] border border-white/15 rounded-2xl py-2 flex flex-col items-center">
-                    <span className="font-black text-2xl md:text-3xl tabular-nums">{pad(v as number)}</span>
-                    <span className="text-[11px] text-[#C9D8C8]">{l}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={onBuyNow}
-            className="h-16 w-full md:w-auto md:px-12 rounded-full text-[#0B2A1A] font-black text-xl cursor-pointer hover:opacity-90 flex items-center justify-center gap-2.5 shadow-[0_14px_40px_rgba(185,242,107,0.35)]"
-            style={{ background: ACCENT }}
-          >
-            <ShoppingBag className="w-6 h-6" /> اطلب الباك دابا
-          </button>
-
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#C9D8C8]">
-            <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4" style={{ color: ACCENT }} /> الدفع عند الاستلام</span>
-            <span className="flex items-center gap-1.5"><Truck className="w-4 h-4" style={{ color: ACCENT }} /> التوصيل مجاني لجميع مدن المغرب</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // Storefront
 // ---------------------------------------------------------------------------
-export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, onAddToCart, onBuyNow }) => {
+export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, onAddToCart }) => {
   const [flavor, setFlavor] = useState<Record<string, number>>({});
   const [goal, setGoal] = useState<string>('muscle');
   const [faqOpen, setFaqOpen] = useState<number>(0);
   const [detail, setDetail] = useState<DetailEntry | null>(null);
-
-  const packDetail: DetailEntry = { product: PACK_SANTE_PRODUCT, img: { src: PACK_SANTE_IMAGE, filter: 'none' }, dark: true };
-  const buyPackNow = () => {
-    const item = makeItem(PACK_SANTE_PRODUCT, 0, PACK_SANTE_IMAGE);
-    if (onBuyNow) onBuyNow(item);
-    else onAddToCart(item);
-  };
-
-  // Lien des pubs (…/#pack) : on descend directement au Pack Santé
-  useEffect(() => {
-    if (window.location.hash === '#pack') {
-      window.setTimeout(() => document.getElementById('pack')?.scrollIntoView({ behavior: 'smooth' }), 150);
-    }
-  }, []);
 
   const fIdx = (id: string) => flavor[id] ?? 0;
   const setF = (id: string) => (i: number) => setFlavor((prev) => ({ ...prev, [id]: i }));
@@ -633,14 +550,14 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
     { id: 'mass', label: 'Prendre du poids', hint: 'Masse et appétit', p: MEGA_MASS_PRODUCT, img: IMG.megamass, why: '70% whey, 10% créatine, 15% collagène et 3% fenugrec pour une prise de masse progressive.' },
     { id: 'skin', label: 'Peau, cheveux, articulations', hint: 'Beauté et mobilité', p: COLLAGEN_PRODUCT, img: IMG.collagen, why: 'Peptides de collagène marin type I et III, avec zinc et vitamine C.' },
     { id: 'health', label: 'Énergie et immunité', hint: 'Fatigue, défenses, sommeil', p: PACK_SANTE_PRODUCT, img: { src: PACK_SANTE_IMAGE, filter: 'none' }, dark: true, why: 'Zinc, Fer + Vitamine C et Magnésium en gummies : les 3 essentiels du quotidien pour 199 DH.' },
-    { id: 'all', label: 'Muscles + articulations', hint: 'Le combo complet', p: PACK_DUO_PRODUCT, img: IMG.packDuo, why: 'Vital Boost Protein + Collagen Marine dans une seule commande, et 179 DH d’économie.' },
+    { id: 'all', label: 'Muscles + articulations', hint: 'Le combo complet', p: PACK_DUO_PRODUCT, img: IMG.packDuo, why: 'Vital Boost Protein + Collagen Marine dans une seule commande, et 99 DH d’économie.' },
   ];
   const rec = GOALS.find((g) => g.id === goal) || GOALS[0];
 
   const FAQ = [
     { q: 'Comment je paie ?', a: 'En espèces, au livreur, quand tu reçois ton colis. Aucune carte bancaire n’est demandée sur le site.' },
     { q: 'En combien de temps je reçois ma commande ?', a: 'En 24 à 48h dans la plupart des villes du Maroc. Le livreur t’appelle avant de passer.' },
-    { q: 'Combien coûte la livraison ?', a: 'La livraison est GRATUITE partout au Maroc.' },
+    { q: 'Combien coûte la livraison ?', a: 'Rien : la livraison est gratuite partout au Maroc.' },
     { q: 'Comment je confirme ma commande ?', a: 'Après ta commande, on t’appelle sur ton numéro pour confirmer l’adresse et l’heure de livraison.' },
   ];
 
@@ -649,9 +566,15 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
   return (
     <div className="af-body w-full bg-white text-[#0F1A14]">
       {/* Announcement */}
-      <a href="#pack" className="block bg-black text-white text-[13px] md:text-sm font-bold px-4 py-2.5 text-center no-underline">
-        🔥 <span style={{ color: ACCENT }}>BLACK FRIDAY</span> · Pack Santé à {PACK_SANTE_PRODUCT.priceMAD} DH · Livraison GRATUITE
-      </a>
+      <div className="bg-[#0B2A1A] text-[#E8EFE7] text-[13px] font-medium tracking-[0.02em] px-4 py-2.5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-center">
+        <span>
+          <strong style={{ color: ACCENT }}>Livraison GRATUITE</strong> partout au Maroc
+        </span>
+        <span aria-hidden="true" className="opacity-40">•</span>
+        <span>Livraison 24–48h partout au Maroc</span>
+        <span aria-hidden="true" className="opacity-40 hidden sm:inline">•</span>
+        <span className="hidden sm:inline">Paiement à la livraison</span>
+      </div>
 
       {/* Nav */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E6EAE5] px-5 md:px-12">
@@ -689,9 +612,6 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
         </nav>
       </header>
 
-      {/* BLACK FRIDAY · Pack Santé */}
-      <BlackFridayPack onBuyNow={buyPackNow} onDetails={() => setDetail(packDetail)} />
-
       {/* HERO */}
       <section id="top" className="relative overflow-hidden bg-[#0B2A1A] text-white px-5 md:px-12 py-16 md:py-24">
         <div aria-hidden="true" className="absolute -right-[200px] -top-[180px] w-[720px] h-[720px] rounded-full border border-[#E8EFE7]/10" />
@@ -723,7 +643,7 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
                 href="#packs"
                 className="h-[58px] px-7 rounded-full border-[1.5px] border-white/35 text-white font-semibold text-base flex items-center hover:border-white"
               >
-                Packs dès {PACK_SANTE_PRODUCT.priceMAD} DH
+                2 pots = {TWO_POTS_PRICE} DH
               </a>
             </div>
             <div className="flex flex-wrap gap-8 pt-4 border-t border-[#E8EFE7]/15">
@@ -774,8 +694,9 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
               className="absolute -right-1.5 top-[4%] z-[3] w-24 h-24 md:w-28 md:h-28 rounded-full text-[#0B2A1A] flex flex-col items-center justify-center text-center -rotate-[10deg] shadow-[0_18px_40px_rgba(0,0,0,0.3)]"
               style={{ background: ACCENT }}
             >
-              <span className="text-[11px] font-extrabold uppercase tracking-[0.06em]">Jusqu’à</span>
-              <span className="af-display font-black text-[26px] md:text-[30px] leading-none">-{pct(PACK_DUO_PRODUCT)}%</span>
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.06em]">2 pots</span>
+              <span className="af-display font-black text-[26px] md:text-[30px] leading-none">{TWO_POTS_PRICE}</span>
+              <span className="text-[11px] font-extrabold">DH</span>
             </div>
           </div>
         </div>
@@ -868,8 +789,12 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
                       <span className="text-[15px] text-[#6B776F] line-through">{p.compareAtPriceMAD} DH</span>
                     </span>
                     <span className="text-xs font-extrabold px-2.5 py-[5px] rounded-full bg-[#E3F1DF] text-[#1E4D2B]">
-                      Économise {saving(p)} DH
+                      Livraison gratuite
                     </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#0B2A1A] text-white px-4 py-2.5">
+                    <span className="text-[13px] font-semibold">🔥 Offre 2 pots</span>
+                    <span className="af-display font-black text-lg" style={{ color: ACCENT }}>{TWO_POTS_PRICE} DH</span>
                   </div>
                   <button
                     type="button"
@@ -1254,12 +1179,12 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
       {/* Mobile sticky bar */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E1E8E0] px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-10px_30px_rgba(11,42,26,0.10)]">
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-bold text-[#1E4D2B]">Black Friday · Pack Santé</span>
-          <span className="af-display font-black text-[22px]">{PACK_SANTE_PRODUCT.priceMAD} DH</span>
+          <span className="text-xs text-[#4A5A4F]">Dès · livraison gratuite</span>
+          <span className="af-display font-black text-[22px]">{FLAGSHIP_PRODUCT.priceMAD} DH</span>
         </div>
-        <button type="button" onClick={buyPackNow} className="h-[50px] px-6 rounded-full bg-[#1E4D2B] text-white font-bold text-[16px] flex items-center cursor-pointer">
-          اطلب دابا
-        </button>
+        <a href="#produits" className="h-[50px] px-6 rounded-full bg-[#1E4D2B] text-white font-bold text-[15px] flex items-center">
+          Commander
+        </a>
       </div>
 
       {/* Fenêtre détails produit (arabe) */}

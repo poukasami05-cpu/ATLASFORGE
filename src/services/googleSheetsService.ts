@@ -19,7 +19,7 @@ export const GOOGLE_SHEETS_WEBHOOK_URL =
 
 /** SKU dyal kol produit KIF MA HOWA F SPACESELLER. Pack = liste dyal SKU. */
 export const SPACESELLER_SKU_MAP: Record<string, string | string[]> = {
-  'atlas-protein-250': 'pro-testo250g', // Protéine Musculaire 250g
+  'atlas-protein-250': 'pro-musculaire', // Protéine Musculaire 250g (بروتين تعزيز الكتلة العضلية)
   'atlas-collagen-250': 'collagen-prodre', // Collagen Marine 250g
   'atlas-mega-mass-125': 'gainpro250g', // Mega Mass 250g
   // Pack Duo = pack Spaceseller « My Packs » (1 seule ligne, 1 seul colis)
@@ -262,7 +262,7 @@ export const buildSpacesellerRows = (order: Order, date: string): Array<Array<st
         phone,
         address,
         sku,
-        it.quantity,
+        it.quantity * (it.packSize ?? 1), // offre « 2 pots » → 2 pots envoyés
         k === 0 ? lineTotal : 0, // pack : tout le prix sur le 1er produit
         `Réf ${order.id} · ${it.flavorName}${k > 0 ? ' (pack)' : ''}`,
         order.customer.notes || '',
@@ -279,11 +279,11 @@ export const formatOrderForGoogleSheets = (order: Order): GoogleSheetOrderPayloa
   const productsFormatted = order.items
     .map(
       (it) =>
-        `${getProductDisplayMeta(it.productId).name} (${it.flavorName}) × ${it.quantity}`
+        `${getProductDisplayMeta(it.productId).name} (${it.flavorName})${(it.packSize ?? 1) > 1 ? ` [offre ${it.packSize} pots]` : ''} × ${it.quantity}`
     )
     .join(' + ');
 
-  const totalQty = order.items.reduce((acc, it) => acc + it.quantity, 0);
+  const totalQty = order.items.reduce((acc, it) => acc + it.quantity * (it.packSize ?? 1), 0);
 
   const dateFormatted = formatCasablancaDate(new Date());
 
