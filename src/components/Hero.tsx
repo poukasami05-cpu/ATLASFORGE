@@ -536,6 +536,19 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
   const [faqOpen, setFaqOpen] = useState<number>(0);
   const [detail, setDetail] = useState<DetailEntry | null>(null);
 
+  // Lien direct pour les pubs : ?p=megamass | protein | collagen | packduo | packsante
+  useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get('p');
+    const LINKS: Record<string, DetailEntry> = {
+      megamass: { product: MEGA_MASS_PRODUCT, img: IMG.megamass },
+      protein: { product: FLAGSHIP_PRODUCT, img: IMG.protein },
+      collagen: { product: COLLAGEN_PRODUCT, img: IMG.collagen },
+      packduo: { product: PACK_DUO_PRODUCT, img: IMG.packDuo },
+      packsante: { product: PACK_SANTE_PRODUCT, img: { src: PACK_SANTE_IMAGE, filter: 'none' }, dark: true },
+    };
+    if (key && LINKS[key]) setDetail(LINKS[key]);
+  }, []);
+
   const fIdx = (id: string) => flavor[id] ?? 0;
   const setF = (id: string) => (i: number) => setFlavor((prev) => ({ ...prev, [id]: i }));
 
@@ -549,7 +562,7 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
     { id: 'muscle', label: 'Prendre du muscle', hint: 'Récupération et volume', p: FLAGSHIP_PRODUCT, img: IMG.protein, why: 'Isolat de whey riche en BCAA 4:1:1 et L-Glutamine, pour récupérer vite après chaque séance.' },
     { id: 'mass', label: 'Prendre du poids', hint: 'Masse et appétit', p: MEGA_MASS_PRODUCT, img: IMG.megamass, why: '70% whey, 10% créatine, 15% collagène et 3% fenugrec pour une prise de masse progressive.' },
     { id: 'skin', label: 'Peau, cheveux, articulations', hint: 'Beauté et mobilité', p: COLLAGEN_PRODUCT, img: IMG.collagen, why: 'Peptides de collagène marin type I et III, avec zinc et vitamine C.' },
-    { id: 'health', label: 'Énergie et immunité', hint: 'Fatigue, défenses, sommeil', p: PACK_SANTE_PRODUCT, img: { src: PACK_SANTE_IMAGE, filter: 'none' }, dark: true, why: 'Zinc, Fer + Vitamine C et Magnésium en gummies : les 3 essentiels du quotidien pour 199 DH.' },
+    { id: 'health', label: 'Énergie et immunité', hint: 'Fatigue, défenses, sommeil', p: PACK_SANTE_PRODUCT, img: { src: PACK_SANTE_IMAGE, filter: 'none' }, dark: true, why: 'Zinc, Fer + Vitamine C et Magnésium en gummies : les 3 essentiels du quotidien pour 279 DH.' },
     { id: 'all', label: 'Muscles + articulations', hint: 'Le combo complet', p: PACK_DUO_PRODUCT, img: IMG.packDuo, why: 'Vital Boost Protein + Collagen Marine dans une seule commande, et 99 DH d’économie.' },
   ];
   const rec = GOALS.find((g) => g.id === goal) || GOALS[0];
