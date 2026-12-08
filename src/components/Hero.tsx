@@ -705,7 +705,7 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
               {[
                 ['COD', 'Paiement à la livraison'],
                 ['24–48h', 'Partout au Maroc'],
-                ['5', 'Produits & packs'],
+                ['20', 'Produits & packs'],
               ].map(([big, small]) => (
                 <div key={big} className="flex flex-col gap-1">
                   <span className="af-display font-extrabold text-[28px]">{big}</span>
@@ -862,6 +862,102 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
               </article>
             ))}
           </div>
+
+          {/* Vitamines & bien-être (nouvel arrivage) */}
+          <div id="vitamines" className="scroll-mt-24 mt-14 md:mt-20">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-6">
+              <div className="flex flex-col gap-2">
+                <span className="w-fit text-[11px] font-extrabold tracking-wide px-2.5 py-1 rounded-full bg-[#0B2A1A] text-white">NOUVEL ARRIVAGE</span>
+                <h3 className="af-display m-0 font-black leading-none tracking-[-0.03em] text-[28px] md:text-[40px]">
+                  Vitamines & <Serif className="text-[#1E4D2B]">bien-être.</Serif>
+                </h3>
+              </div>
+              <p className="m-0 max-w-[380px] text-[15px] leading-relaxed text-[#4A5A4F]">
+                Sommeil, énergie, os, beauté. Dès 179 DH, 2 pots à prix réduit. Livraison gratuite.
+              </p>
+            </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-2 mb-6 -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
+            {WELLNESS_CATEGORIES.map((c) => {
+              const on = wcat === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setWcat(c.id)}
+                  className={`shrink-0 h-11 px-4 rounded-full border text-[14px] font-bold cursor-pointer transition-colors flex items-center gap-2 ${
+                    on ? 'bg-[#1E4D2B] border-[#1E4D2B] text-white' : 'bg-white border-[#E1E8E0] text-[#0F1A14] hover:border-[#9FB5A0]'
+                  }`}
+                >
+                  {c.label}
+                  <span lang="ar" className={`font-sans text-[12px] font-semibold ${on ? 'text-[#C9D8C8]' : 'text-[#6B776F]'}`}>{c.labelAr}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+            {WELLNESS_ITEMS.filter((w) => wcat === 'all' || w.category === wcat).map((w) => {
+              const open = () => setDetail({ product: w.product, img: { src: w.image, filter: 'brightness(1.05)', zoom: 1.12 } });
+              const stock = isInStock(w.product);
+              return (
+                <article key={w.product.id} className="af-card flex flex-col gap-3 p-2.5 md:p-3 pb-4 rounded-[24px] bg-white border border-[#E1E8E0]">
+                  <button
+                    type="button"
+                    onClick={open}
+                    aria-label={`Voir le produit ${w.product.name}`}
+                    className="relative aspect-square rounded-[18px] bg-[#F7F9F6] overflow-hidden flex items-center justify-center cursor-pointer border-0 p-0"
+                  >
+                    <img
+                      src={w.image}
+                      alt={w.product.name}
+                      loading="lazy"
+                      className={`w-[92%] h-[92%] object-contain mix-blend-multiply ${stock ? '' : 'opacity-50'}`}
+                      style={{ filter: stock ? 'brightness(1.05)' : 'brightness(1.05) grayscale(1)' }}
+                    />
+                    {w.isNew && (
+                      <span className="absolute left-2 top-2 text-[10.5px] md:text-[11px] font-extrabold px-2 py-1 rounded-full bg-[#0B2A1A] text-white tracking-wide">
+                        NOUVEL ARRIVAGE
+                      </span>
+                    )}
+                    {stock ? (
+                      <span className="absolute left-2 bottom-2 text-[10.5px] md:text-[11px] font-extrabold px-2 py-1 rounded-full text-[#0B2A1A]" style={{ background: ACCENT }}>
+                        2 pots {w.twoPotsPrice} DH
+                      </span>
+                    ) : (
+                      <span className="absolute inset-x-0 bottom-3 mx-auto w-fit text-[12px] font-extrabold px-3 py-1.5 rounded-full bg-[#B42318] text-white">
+                        Rupture de stock
+                      </span>
+                    )}
+                  </button>
+                  <div className="flex flex-col gap-1 px-1">
+                    <h3 className="af-display m-0 font-black text-[16px] md:text-[19px] leading-tight tracking-[-0.02em]">{w.product.name}</h3>
+                    <span lang="ar" dir="rtl" className="font-sans text-[13px] font-semibold text-[#4A5A4F] text-left">{w.ar.nameAr}</span>
+                    <p lang="ar" dir="rtl" className="m-0 font-sans text-[12.5px] leading-[1.6] text-[#26332B] text-right line-clamp-2 min-h-[40px]">{w.short}</p>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+                      <span className="text-[#6B776F]">{w.product.weightLabel}</span>
+                      <span className={`flex items-center gap-1 font-bold ${stock ? 'text-[#1E4D2B]' : 'text-[#B42318]'}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${stock ? 'bg-[#2E9E4F]' : 'bg-[#D92D20]'}`} />
+                        {stock ? 'En stock' : 'Rupture'}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="mt-auto flex items-center justify-between gap-1.5 px-1">
+                    <span className="af-display font-black text-[18px] md:text-[24px] tracking-[-0.03em] whitespace-nowrap">{w.product.priceMAD} DH</span>
+                    <button
+                      type="button"
+                      onClick={open}
+                      className="h-9 md:h-10 px-3 md:px-4 shrink-0 rounded-full bg-[#1E4D2B] hover:bg-[#163a20] text-white font-bold text-[13px] flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Eye className="w-4 h-4" /> {stock ? 'Voir' : 'Infos'}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          </div>
         </div>
       </section>
 
@@ -999,104 +1095,6 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
         </div>
       </section>
 
-      {/* 03 · VITAMINES & BIEN-ÊTRE */}
-      <section id="vitamines" className="scroll-mt-24 bg-[#F2F5F1] px-5 md:px-12 py-16 md:py-28">
-        <div className="max-w-[1320px] mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-8">
-            <div className="flex flex-col gap-3.5">
-              <Kicker>03 · Vitamines & bien-être</Kicker>
-              <h2 className="af-display m-0 font-black leading-[0.98] tracking-[-0.04em] text-[40px] md:text-[60px]">
-                Le quotidien, <Serif className="text-[#1E4D2B]">en mieux.</Serif>
-              </h2>
-            </div>
-            <p className="m-0 max-w-[380px] text-base leading-relaxed text-[#4A5A4F]">
-              Vitamines, sommeil, énergie, beauté. Dès 179 DH, et 2 pots à prix réduit. Livraison gratuite.
-            </p>
-          </div>
-
-          <div className="flex gap-2 overflow-x-auto pb-2 mb-6 -mx-5 px-5 md:mx-0 md:px-0 md:flex-wrap">
-            {WELLNESS_CATEGORIES.map((c) => {
-              const on = wcat === c.id;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setWcat(c.id)}
-                  className={`shrink-0 h-11 px-4 rounded-full border text-[14px] font-bold cursor-pointer transition-colors flex items-center gap-2 ${
-                    on ? 'bg-[#1E4D2B] border-[#1E4D2B] text-white' : 'bg-white border-[#E1E8E0] text-[#0F1A14] hover:border-[#9FB5A0]'
-                  }`}
-                >
-                  {c.label}
-                  <span lang="ar" className={`font-sans text-[12px] font-semibold ${on ? 'text-[#C9D8C8]' : 'text-[#6B776F]'}`}>{c.labelAr}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-            {WELLNESS_ITEMS.filter((w) => wcat === 'all' || w.category === wcat).map((w) => {
-              const open = () => setDetail({ product: w.product, img: { src: w.image, filter: 'brightness(1.05)', zoom: 1.12 } });
-              const stock = isInStock(w.product);
-              return (
-                <article key={w.product.id} className="af-card flex flex-col gap-3 p-2.5 md:p-3 pb-4 rounded-[24px] bg-white border border-[#E1E8E0]">
-                  <button
-                    type="button"
-                    onClick={open}
-                    aria-label={`Voir le produit ${w.product.name}`}
-                    className="relative aspect-square rounded-[18px] bg-[#F7F9F6] overflow-hidden flex items-center justify-center cursor-pointer border-0 p-0"
-                  >
-                    <img
-                      src={w.image}
-                      alt={w.product.name}
-                      loading="lazy"
-                      className={`w-[92%] h-[92%] object-contain mix-blend-multiply ${stock ? '' : 'opacity-50'}`}
-                      style={{ filter: stock ? 'brightness(1.05)' : 'brightness(1.05) grayscale(1)' }}
-                    />
-                    {w.isNew && (
-                      <span className="absolute left-2 top-2 text-[10.5px] md:text-[11px] font-extrabold px-2 py-1 rounded-full bg-[#0B2A1A] text-white tracking-wide">
-                        NOUVEL ARRIVAGE
-                      </span>
-                    )}
-                    {stock ? (
-                      <span className="absolute left-2 bottom-2 text-[10.5px] md:text-[11px] font-extrabold px-2 py-1 rounded-full text-[#0B2A1A]" style={{ background: ACCENT }}>
-                        2 pots {w.twoPotsPrice} DH
-                      </span>
-                    ) : (
-                      <span className="absolute inset-x-0 bottom-3 mx-auto w-fit text-[12px] font-extrabold px-3 py-1.5 rounded-full bg-[#B42318] text-white">
-                        Rupture de stock
-                      </span>
-                    )}
-                  </button>
-                  <div className="flex flex-col gap-1 px-1">
-                    <h3 className="af-display m-0 font-black text-[16px] md:text-[19px] leading-tight tracking-[-0.02em]">{w.product.name}</h3>
-                    <span lang="ar" dir="rtl" className="font-sans text-[13px] font-semibold text-[#4A5A4F] text-left">{w.ar.nameAr}</span>
-                    <p lang="ar" dir="rtl" className="m-0 font-sans text-[12.5px] leading-[1.6] text-[#26332B] text-right line-clamp-2 min-h-[40px]">{w.short}</p>
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
-                      <span className="text-[#6B776F]">{w.product.weightLabel}</span>
-                      <span className={`flex items-center gap-1 font-bold ${stock ? 'text-[#1E4D2B]' : 'text-[#B42318]'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${stock ? 'bg-[#2E9E4F]' : 'bg-[#D92D20]'}`} />
-                        {stock ? 'En stock' : 'Rupture'}
-                      </span>
-                    </span>
-                  </div>
-                  <div className="mt-auto flex items-center justify-between gap-1.5 px-1">
-                    <span className="af-display font-black text-[18px] md:text-[24px] tracking-[-0.03em] whitespace-nowrap">{w.product.priceMAD} DH</span>
-                    <button
-                      type="button"
-                      onClick={open}
-                      className="h-9 md:h-10 px-3 md:px-4 shrink-0 rounded-full bg-[#1E4D2B] hover:bg-[#163a20] text-white font-bold text-[13px] flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <Eye className="w-4 h-4" /> {stock ? 'Voir' : 'Infos'}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {/* Goal finder */}
       <section className="bg-white px-5 md:px-12 pb-16 md:pb-28">
         <div className="max-w-[1320px] mx-auto bg-[#F2F5F1] rounded-[40px] p-5 md:p-14">
@@ -1170,7 +1168,7 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
       <section id="science" className="scroll-mt-24 bg-[#F2F5F1] px-5 md:px-12 py-16 md:py-28">
         <div className="max-w-[1320px] mx-auto grid md:grid-cols-2 gap-10 md:gap-14 items-center">
           <div className="flex flex-col gap-[22px]">
-            <Kicker>04 · Ce qu’il y a dedans</Kicker>
+            <Kicker>03 · Ce qu’il y a dedans</Kicker>
             <h2 className="af-display m-0 font-black leading-[0.98] tracking-[-0.04em] text-[40px] md:text-[60px]">
               Des formules <Serif className="text-[#1E4D2B]">transparentes.</Serif>
             </h2>
@@ -1205,7 +1203,7 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
       <section id="livraison" className="scroll-mt-24 bg-white px-5 md:px-12 py-16 md:py-28">
         <div className="max-w-[1320px] mx-auto flex flex-col gap-10">
           <div className="flex flex-col gap-3.5 items-center text-center">
-            <Kicker>05 · Comment ça marche</Kicker>
+            <Kicker>04 · Comment ça marche</Kicker>
             <h2 className="af-display m-0 font-black leading-[0.98] tracking-[-0.04em] text-[40px] md:text-[60px]">
               Tu paies <Serif className="text-[#1E4D2B]">quand tu reçois.</Serif>
             </h2>
@@ -1235,7 +1233,7 @@ export const Storefront: React.FC<StorefrontProps> = ({ cartCount, onOpenCart, o
       <section id="faq" className="scroll-mt-24 bg-white px-5 md:px-12 pb-16 md:pb-28">
         <div className="max-w-[1320px] mx-auto grid md:grid-cols-2 gap-10 md:gap-14 items-start">
           <div className="flex flex-col gap-4">
-            <Kicker>06 · Questions fréquentes</Kicker>
+            <Kicker>05 · Questions fréquentes</Kicker>
             <h2 className="af-display m-0 font-black leading-[0.98] tracking-[-0.04em] text-[40px] md:text-[60px]">
               Tout ce qu’il faut <Serif className="text-[#1E4D2B]">savoir.</Serif>
             </h2>
