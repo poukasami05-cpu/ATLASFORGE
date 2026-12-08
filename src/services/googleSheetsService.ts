@@ -29,7 +29,23 @@ export const SPACESELLER_SKU_MAP: Record<string, string | string[]> = {
   'atlas-fer-vitc': 'fer30', // Fer + Vitamine C
   'atlas-magnesium-gummies': 'gumies_magnesieum', // Magnésium Complex Gummies
   // Pack Santé = pack Spaceseller « My Packs » (1 seule ligne, 1 seul colis)
-  'atlas-pack-sante': 'pack-pack-santé-complet', // Pack Santé Complet 199 DH
+  'atlas-pack-sante': 'pack-pack-santé-complet', // Pack Santé Complet 279 DH
+  // Vitamines & bien-être (15 produits)
+  'atlas-force-60': 'force-musculaire', // Muscle Booster 60 capsules
+  'atlas-force-30': 'force-musculaire30', // Muscle Booster 30 capsules
+  'atlas-weightgain-30': 'weightgain30', // Weight Gain 30 capsules
+  'atlas-perte-poids-30': 'perte-poids30', // Weight Loss 30 capsules
+  'atlas-cafeine-vitc': 'caffeine', // Caféine + Vitamine C
+  'atlas-energy-focus': 'energyfocus-gummies', // Energy & Focus Gummies
+  'atlas-moringa': 'moringa', // Moringa
+  'atlas-vitamine-b12': 'vitamine_b12', // Vitamine B12
+  'atlas-vitamine-d3k2': 'vitamine-D3+K2', // Vitamine D3 + K2
+  'atlas-calcium': 'calcium30', // Calcium
+  'atlas-omega3': 'omega3-30', // Omega 3
+  'atlas-melatonine-30': 'melatonine30', // Mélatonine 30 capsules
+  'atlas-melatonin-gummies': 'gummies_melato', // Melatonin Sleep Gummies
+  'atlas-ashwagandha': 'ashwagandha-gummies', // Ashwagandha Gummies
+  'atlas-biotine': 'gummies_biotine', // Biotine Gummies
 };
 
 // ============================================================================
